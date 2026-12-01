@@ -494,8 +494,9 @@ def create_subject_trajectory(
 
     if plot_df.empty:
         return blank_figure(
-            "Click a scatterplot point, lasso up to five subjects, "
-            "or use the Subject selector."
+            "No subject selected yet. Start in the Age vs nWBV scatterplot: "
+            "click one point, or use Box Select / Lasso for up to five subjects. "
+            "You can also use the Selected subjects dropdown."
         )
 
     variable_config = {
@@ -1005,7 +1006,7 @@ def create_group_distribution(
         )
 
     fig.add_annotation(
-        text="Points = subjects · dark center tick = median · ◇ hover for distribution summary",
+        text="Median = dark center tick · Points = subjects · ◇ hover for distribution summary",
         xref="paper",
         yref="paper",
         x=1,
@@ -1264,6 +1265,109 @@ app.layout = html.Div(
             ],
         ),
 
+        html.Details(
+            [
+                html.Summary(
+                    [
+                        html.Span(
+                            "New here? ",
+                            className="quick-start-lead",
+                        ),
+                        html.Span(
+                            "Follow these 5 steps",
+                            className="quick-start-summary-text",
+                        ),
+                    ]
+                ),
+                html.Div(
+                    [
+                        html.Div(
+                            [
+                                html.Div("1", className="quick-step-number"),
+                                html.Div(
+                                    [
+                                        html.Strong("Filter"),
+                                        html.Span(
+                                            " Use the global filters to define the cohort. "
+                                            "Subjects and Visit records update immediately."
+                                        ),
+                                    ]
+                                ),
+                            ],
+                            className="quick-step",
+                        ),
+                        html.Div(
+                            [
+                                html.Div("2", className="quick-step-number"),
+                                html.Div(
+                                    [
+                                        html.Strong("Explore"),
+                                        html.Span(
+                                            " Start with Age vs nWBV. Hover to inspect an observation."
+                                        ),
+                                    ]
+                                ),
+                            ],
+                            className="quick-step",
+                        ),
+                        html.Div(
+                            [
+                                html.Div("3", className="quick-step-number"),
+                                html.Div(
+                                    [
+                                        html.Strong("Select"),
+                                        html.Span(
+                                            " Click a point for one subject, or use Box Select / Lasso "
+                                            "for a subset. Trajectories appear after selection."
+                                        ),
+                                    ]
+                                ),
+                            ],
+                            className="quick-step",
+                        ),
+                        html.Div(
+                            [
+                                html.Div("4", className="quick-step-number"),
+                                html.Div(
+                                    [
+                                        html.Strong("Compare"),
+                                        html.Span(
+                                            " Switch Group Distribution to Selected vs Remaining. "
+                                            "Remaining means the active filtered cohort excluding your selection."
+                                        ),
+                                    ]
+                                ),
+                            ],
+                            className="quick-step",
+                        ),
+                        html.Div(
+                            [
+                                html.Div("5", className="quick-step-number"),
+                                html.Div(
+                                    [
+                                        html.Strong("Inspect"),
+                                        html.Span(
+                                            " Read nWBV, MMSE, and CDR trajectories using Years from Baseline, "
+                                            "then use the visit-details table for exact values."
+                                        ),
+                                    ]
+                                ),
+                            ],
+                            className="quick-step",
+                        ),
+                    ],
+                    className="quick-start-grid",
+                ),
+                html.Div(
+                    "You do not need every control to begin. Start with Filter → Explore → Select; "
+                    "use the comparison and detail controls only when your question requires them.",
+                    className="quick-start-tip",
+                ),
+            ],
+            open=True,
+            className="quick-start-panel",
+        ),
+
         html.Div(
             id="active-filter-summary",
             className="active-filter-summary",
@@ -1481,7 +1585,8 @@ app.layout = html.Div(
                     className="interaction-message",
                 ),
                 html.Div(
-                    "Drag a box to select subjects; use the toolbar for lasso selection.",
+                    "Selection tip: global filters define the cohort. Click, Box Select, or Lasso on Age vs nWBV "
+                    "to create the selected subset used by linked views.",
                     className="brush-hint",
                 ),
             ],
@@ -1581,7 +1686,8 @@ app.layout = html.Div(
                                             className="distribution-grouping",
                                         ),
                                         html.Div(
-                                            "Remaining cohort always respects the active global filters.",
+                                            "Remaining = current filtered cohort excluding the selection. "
+                                            "Use ΔMMSE or ΔnWBV for baseline-to-latest-follow-up change.",
                                             className="distribution-help",
                                         ),
                                     ]
@@ -2229,7 +2335,11 @@ def update_cohort_summary_statistics(
                     className="summary-stat-note",
                 ),
             ],
-            className="summary-stat-card",
+            className=(
+                "summary-stat-card summary-stat-primary"
+                if label in {"Subjects", "Visit records"}
+                else "summary-stat-card"
+            ),
         )
         for label, value, note in metrics
     ]
